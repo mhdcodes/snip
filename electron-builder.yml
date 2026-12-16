@@ -67,3 +67,11 @@ mac:
   # The hardened runtime only matters for notarization, which needs a real ID.
   identity: "-"
   hardenedRuntime: false
+
+# Only so the build writes latest-linux.yml and latest.yml (and app-update.yml inside the
+# AppImage and the Windows install), which the update check reads. Builds run with
+# --publish never: the release workflow uploads the files.
+publish:
+  provider: github
+  owner: mhdcodes
+  repo: snip

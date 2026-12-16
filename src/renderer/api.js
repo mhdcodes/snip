@@ -31,6 +31,15 @@ export const startJob = (id, settings) => snip.startJob(id, settings);
 export const onJob = (callback) => snip.onJob(callback);
 export const cancelJob = (id) => snip.cancelJob(id);
 
+// updateState resolves to where an update stands, see Updater in src/main/updater.js;
+// onUpdate reports each change. It stays "idle" where snip can't update itself.
+// downloadUpdate downloads the available update, or tries a failed one again, and
+// installUpdate quits snip, installs it and starts the new version.
+export const updateState = () => snip.updateState();
+export const onUpdate = (callback) => snip.onUpdate(callback);
+export const downloadUpdate = () => snip.downloadUpdate();
+export const installUpdate = () => snip.installUpdate();
+
 // sourceURL plays the video itself, or its preview copy once the video has one.
 export function sourceURL(video) {
   return `/api/videos/${video.id}/source${video.preview ? "?preview" : ""}`;

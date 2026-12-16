@@ -3,6 +3,7 @@
 import * as api from "./api.js";
 import { openEditor } from "./editor.js";
 import { formatCommand, num } from "./format.js";
+import "./update.js";
 
 const $ = (id) => document.getElementById(id);
 

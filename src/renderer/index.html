@@ -11,6 +11,15 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
+    <!-- a newer snip, see update.js -->
+    <div id="update" class="update" role="status" hidden>
+      <p id="update-text"></p>
+      <button type="button" id="update-button" class="btn primary"></button>
+      <button type="button" id="update-dismiss" class="dismiss" aria-label="Dismiss" title="Dismiss">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
     <!--
       Every screen of the app is a <section data-view="...">.
       app.js shows one at a time.
@@ -124,9 +133,7 @@
             <p id="plan-error" class="detail bad"></p>
           </fieldset>
 
-          <p class="privacy">
-            Your video stays on this computer. snip runs ffmpeg locally and sends nothing to the internet.
-          </p>
+          <p class="privacy">Your video stays on this computer. snip runs ffmpeg locally and never uploads it.</p>
 
           <details>
             <summary>What happens to my video?</summary>
