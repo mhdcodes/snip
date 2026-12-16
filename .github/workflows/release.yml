@@ -44,6 +44,7 @@ jobs:
           require-lockfile: true
       - run: pnpm test
 
+      # before the build, so the version is baked into the app and the update files
       - name: Take the version from the tag
         if: startsWith(github.ref, 'refs/tags/v')
         run: pnpm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --no-git-checks
@@ -106,6 +107,18 @@ jobs:
         if: matrix.platform == 'win'
         with:
           path: dist/snip-windows-x64-setup.exe
+          archive: false
+      # what the update check of the AppImage and of the Windows install reads: the
+      # latest version, its file's name and sha512
+      - uses: actions/upload-artifact@v7
+        if: matrix.platform == 'linux'
+        with:
+          path: dist/latest-linux.yml
+          archive: false
+      - uses: actions/upload-artifact@v7
+        if: matrix.platform == 'win'
+        with:
+          path: dist/latest.yml
           archive: false
       - uses: actions/upload-artifact@v7
         if: matrix.platform == 'mac'

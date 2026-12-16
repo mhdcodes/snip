@@ -26,4 +26,8 @@ contextBridge.exposeInMainWorld("snip", {
   pathForFile: (file) => webUtils.getPathForFile(file),
   onJob: (callback) => listen("job", callback),
   onPreview: (callback) => listen("preview", callback),
+  updateState: () => call("update-state"),
+  downloadUpdate: () => call("download-update"),
+  installUpdate: () => call("install-update"),
+  onUpdate: (callback) => listen("update", callback),
 });

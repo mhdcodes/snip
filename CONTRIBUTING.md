@@ -28,6 +28,11 @@ snip is an [Electron](https://www.electronjs.org) app:
   reloads it after a change and Ctrl+Shift+I opens the developer tools.
 - `src/preload` connects the two.
 
+`src/main/updater.js` updates the Windows install and the AppImage from the latest GitHub
+release, with [electron-updater](https://www.electron.build/auto-update). Each release
+needs the `latest.yml` and `latest-linux.yml` that `electron-builder` writes next to the
+downloads; the release workflow attaches them.
+
 The preview can't play every format ffmpeg reads, like HEVC or WMV. For those, snip first
 makes a smaller copy to edit with; the conversion still uses the original.
 

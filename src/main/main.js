@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { serveFile } from "./files.js";
 import { detectEncoders } from "./media/probe.js";
+import { appImageTarget, githubSource, installerTarget, Updater, updatesEnabled } from "./updater.js";
 import { Videos } from "./videos.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -31,10 +32,13 @@ protocol.registerSchemesAsPrivileged([
 let videos = null;
 let win = null;
 let dir = ""; // the folder of the last opened video, where Save starts
+let updater = null; // set once snip knows it can update itself, see startUpdates
+let restartAfterQuit = false; // Restart now: start the updated snip once this one has quit
+
+const send = (channel, payload) => win && !win.isDestroyed() && win.webContents.send(channel, payload);
 
 app.whenReady().then(async () => {
   try {
-    const send = (channel, payload) => win && !win.isDestroyed() && win.webContents.send(channel, payload);
     videos = await Videos.create(await detectEncoders(), send);
   } catch (error) {
     dialog.showErrorBox("snip can't start", error.message);
@@ -57,18 +61,40 @@ app.whenReady().then(async () => {
   win.webContents.on("will-navigate", (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.loadURL(`${ORIGIN}/index.html`);
+  startUpdates();
 });
+
+// startUpdates sets up updates where this copy of snip can update itself, and checks once,
+// after the window is up so the check never holds up the start.
+async function startUpdates() {
+  const appImage = process.env.APPIMAGE;
+  if (!updatesEnabled({ platform: process.platform, isPackaged: app.isPackaged, appImage })) return;
+  try {
+    const source = await githubSource();
+    const target = process.platform === "win32" ? installerTarget(source) : appImageTarget(appImage);
+    updater = new Updater(source, target);
+  } catch (error) {
+    console.error("Could not set up updates:", error);
+    return;
+  }
+  updater.on("state", (state) => send("update", state));
+  setTimeout(() => updater.check(), 5000);
+}
 
 app.on("window-all-closed", () => app.quit());
 
-// quitting waits for ffmpeg to stop, so the temporary files get removed, but not forever
+// quitting waits for ffmpeg to stop, so the temporary files get removed, but not forever.
+// Then it installs a downloaded update.
 let quitting = false;
 app.on("will-quit", (event) => {
   if (quitting || !videos) return;
   event.preventDefault();
   quitting = true;
   const timeout = new Promise((resolve) => setTimeout(resolve, 5000));
-  Promise.race([videos.close(), timeout]).finally(() => app.quit());
+  Promise.race([videos.close(), timeout]).finally(() => {
+    updater?.install(restartAfterQuit);
+    app.quit();
+  });
 });
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => app.quit());
 
@@ -148,6 +174,16 @@ function handleIPC() {
     }),
   );
   handle("copy-text", (text) => clipboard.writeText(String(text)));
+
+  // updates: always "idle" where snip can't update itself, see startUpdates
+  handle("update-state", () => updater?.state ?? { state: "idle" });
+  handle("download-update", () => updater?.download());
+  // quits the normal way, which installs the update, and starts the new version
+  handle("install-update", () => {
+    if (updater?.state.state !== "ready") return;
+    restartAfterQuit = true;
+    app.quit();
+  });
 }
 
 // handle answers an IPC call from the page with { value } or { error }, since a thrown

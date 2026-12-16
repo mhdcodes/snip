@@ -812,6 +812,63 @@ pre .esc {
   color: var(--muted);
 }
 
+/* a newer snip: a strip above every screen, see update.js */
+.update {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--block);
+  font-size: 0.9rem;
+}
+
+.update p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.update strong {
+  font-weight: 700;
+}
+
+.update .btn {
+  flex: none;
+  min-height: 32px;
+  padding: 0.25em 1em;
+}
+
+.update .dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.update .dismiss:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+
+.update .dismiss svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
 /* simple centered pages: preparing, converting, failed, broken */
 /* centered in the window like the start page; the auto margins keep
    the top reachable when the content is taller than the window */

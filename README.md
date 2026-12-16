@@ -40,6 +40,13 @@ Open Anyway, or run this once:
 xattr -dr com.apple.quarantine /Applications/snip.app
 ```
 
+### Updates
+
+The Windows install and the AppImage check for a newer snip each time they start. When one
+is out, a banner offers it; nothing downloads until you click Update, and it's installed
+when you quit snip. The `.deb` and the Mac downloads don't check: get the new version from
+the releases page.
+
 ## Good to know
 
 Some presets keep the original video as it is, to save time and quality. With those, the clip
