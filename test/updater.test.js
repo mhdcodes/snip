@@ -5,6 +5,9 @@ import path from "node:path";
 import { beforeEach, describe, mock, test } from "node:test";
 import { appImageTarget, relaunchEnv, Updater, updatesEnabled } from "../src/main/updater.js";
 
+// the AppImage only runs on Linux; Windows has no file modes, and ";" between PATH entries
+const windows = process.platform === "win32";
+
 let root;
 let apps; // the folder of the running AppImage
 let appImage;
@@ -109,7 +112,7 @@ describe("Updater with the AppImage", () => {
       { state: "ready", version: "0.2.0" },
     ]);
     assert.equal(await fs.readFile(staged, "utf8"), "new");
-    assert.equal((await fs.stat(staged)).mode & 0o777, 0o755);
+    if (!windows) assert.equal((await fs.stat(staged)).mode & 0o777, 0o755);
     // not installed yet: that waits for snip to quit
     assert.equal(await fs.readFile(appImage, "utf8"), "old");
   });
@@ -145,7 +148,7 @@ describe("Updater with the AppImage", () => {
 
   test(
     "fails with a readable message when the AppImage's folder isn't writable",
-    { skip: process.getuid?.() === 0 },
+    { skip: windows || process.getuid?.() === 0 },
     async () => {
       await fs.chmod(apps, 0o555);
       const updater = new Updater(fakeSource("0.2.0"), appImageTarget(appImage));
@@ -187,7 +190,7 @@ test("Updater hands the install to its target, with restart", async () => {
   assert.deepEqual(target.install.mock.calls[0].arguments, [true]);
 });
 
-test("relaunchEnv drops what the AppImage's runtime added", () => {
+test("relaunchEnv drops what the AppImage's runtime added", { skip: windows }, () => {
   const mount = "/tmp/.mount_snipAb12";
   const env = relaunchEnv({
     APPDIR: mount,
